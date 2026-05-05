@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quadrify | Seleção de Variáveis</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg0: #060913;
+      --bg1: #0b1022;
+      --bg2: #0f1830;
+      --card: rgba(255,255,255,0.055);
+      --border: rgba(255,255,255,0.105);
+      --text: #e5e7eb;
+      --muted: #a7b0c0;
+      --muted2: #7d8aa2;
+      --primary: #3b82f6;
+      --primary2: #2563eb;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --danger: #fb7185;
+      --shadow: 0 18px 56px rgba(0,0,0,0.46);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 620px at 8% 0%, rgba(56,189,248,0.16), transparent 55%),
+        radial-gradient(1100px 540px at 94% 8%, rgba(59,130,246,0.14), transparent 50%),
+        radial-gradient(800px 460px at 50% 100%, rgba(16,185,129,0.08), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 48%, var(--bg2) 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      width: min(1440px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      background: rgba(8, 12, 24, .70);
+      backdrop-filter: blur(18px);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(56,189,248,.20), rgba(255,255,255,.07));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 12px 24px rgba(0,0,0,.18);
+      font-weight: 900;
+      color: white;
+      flex: 0 0 auto;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-text small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 17px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .candidate-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(56,189,248,.22);
+      background: rgba(56,189,248,.08);
+      color: #dff6ff;
+      padding: 10px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero-card, .stats-card, .panel, .result-card {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.045);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 30px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card:after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -160px;
+      top: -160px;
+      background: radial-gradient(circle, rgba(56,189,248,.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .kicker {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1.03;
+      letter-spacing: -0.045em;
+      max-width: 960px;
+    }
+
+    .intro-text-box {
+      margin-top: 20px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      border: 1px solid rgba(56,189,248,.22);
+      background: linear-gradient(180deg, rgba(56,189,248,.10), rgba(255,255,255,.035));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    .intro-text-box p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.78;
+      font-size: 15.5px;
+      max-width: 92ch;
+    }
+
+    .intro-text-box p + p { margin-top: 13px; }
+    .intro-text-box strong { color: #f3f8ff; }
+
+    .stats-card {
+      padding: 22px;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+    }
+
+    .stat {
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat-number {
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel { overflow: hidden; }
+
+
+    .candidate-field-row {
+      display: grid;
+      gap: 8px;
+      padding: 18px 18px 0;
+      background: rgba(8, 12, 24, .86);
+    }
+
+    .candidate-field-row label {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .candidate-field-row input {
+      border-color: rgba(56,189,248,.24);
+      background: rgba(56,189,248,.075);
+      font-weight: 700;
+    }
+
+    .filters {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 12px;
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 12, 24, .86);
+      backdrop-filter: blur(18px);
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.065);
+      color: #fff;
+      padding: 0 14px;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    select { cursor: pointer; }
+    option { color: #111827; background: #fff; }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: rgba(56,189,248,.75);
+      box-shadow: 0 0 0 3px rgba(56,189,248,.14);
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 18px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 11px 15px;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      box-shadow: 0 12px 26px rgba(37,99,235,.25);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(37,99,235,.34);
+    }
+
+    .btn.secondary {
+      background: rgba(255,255,255,.065);
+      color: #dbe8ff;
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: none;
+    }
+
+    .btn.green {
+      background: linear-gradient(180deg, #10b981, #0f766e);
+      box-shadow: 0 12px 26px rgba(16,185,129,.16);
+    }
+
+    .btn.danger {
+      background: rgba(251,113,133,.11);
+      color: #fecdd3;
+      border: 1px solid rgba(251,113,133,.24);
+      box-shadow: none;
+    }
+
+    .groups { padding: 8px 18px 22px; }
+
+    details.group {
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.035);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    details.group[open] {
+      border-color: rgba(56,189,248,.20);
+      box-shadow: 0 0 0 1px rgba(56,189,248,.06);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 17px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+      background: rgba(255,255,255,.035);
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .theme-title {
+      font-weight: 900;
+      color: #f4f7fb;
+      line-height: 1.25;
+    }
+
+    .theme-count {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .checklist {
+      padding: 10px 12px 14px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 23px minmax(0, 1fr);
+      gap: 10px;
+      padding: 11px 10px;
+      border-radius: 14px;
+      color: #d6deea;
+      line-height: 1.42;
+      font-size: 13.5px;
+      transition: background .16s ease;
+    }
+
+    .item:hover { background: rgba(255,255,255,.055); }
+
+    .info-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(56,189,248,.12);
+      color: #dff6ff;
+      border: 1px solid rgba(56,189,248,.30);
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1;
+      box-shadow: none;
+      margin-left: 6px;
+    }
+
+    .info-btn:hover {
+      background: rgba(56,189,248,.22);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-text {
+      min-width: 0;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(6px);
+      padding: 22px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(680px, 100%);
+      border: 1px solid rgba(56,189,248,.24);
+      background:
+        radial-gradient(600px 260px at 10% 0%, rgba(56,189,248,.12), transparent 60%),
+        rgba(8, 12, 24, .96);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.62);
+      padding: 22px;
+      color: var(--text);
+    }
+
+    .modal-kicker {
+      color: var(--accent);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-text {
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.72;
+      font-size: 15px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+
+    .item input {
+      transform: translateY(2px);
+      accent-color: var(--accent);
+    }
+
+    .result-card {
+      position: sticky;
+      top: 18px;
+      padding: 18px;
+    }
+
+    .result-title-row {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(56,189,248,.12);
+      color: #dff6ff;
+      border: 1px solid rgba(56,189,248,.24);
+      font-weight: 900;
+    }
+
+    .selected-box {
+      margin-top: 14px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      min-height: 172px;
+      max-height: 330px;
+      overflow: auto;
+      background: rgba(255,255,255,.035);
+      padding: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .selected-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      background: rgba(255,255,255,.045);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: #dbe4f0;
+    }
+
+    .remove {
+      flex: 0 0 auto;
+      color: #fecdd3;
+      background: rgba(251,113,133,.10);
+      border: 1px solid rgba(251,113,133,.22);
+      border-radius: 10px;
+      width: 26px;
+      height: 26px;
+      font-weight: 900;
+    }
+
+    textarea {
+      margin-top: 12px;
+      padding: 13px;
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .send-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .hidden-form { display: none; }
+
+    .small-note {
+      color: var(--muted2);
+      font-size: 11px;
+      line-height: 1.45;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 1080px) {
+      .hero, .layout { grid-template-columns: 1fr; }
+      .result-card { position: static; }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 22px, 1440px);
+        padding-top: 12px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hero-card { padding: 22px; }
+      .filters { grid-template-columns: 1fr; }
+
+      .candidate-chip {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoCAYAAABNo9TkAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAADzQSURBVHgB7d2LWVvH2rDhVxIi4eQPKohcQUgFwRXEuwKTCuJUYFxBnApiV2CnApMK4l2BlQrgB2ESMNI/Q4Q3tgFz0GG01n1fF5+w8+2DD1taz3pnzUQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExZI6AmdnZ2Vtvtdqff7683Go1Os9n8Jv30avrqDF9j+P1Fuvn/DAaD09f0r++mf5+/0o/fpO93379//2ZtbW03KNr+/v5W+vNaTV//l3+c/vw6+TX/ffjk/7UTAIxb99z3u+k9+fRzNH+uDn/8//LPpc/b3fy5m38+fx0fH3d95gJVJdCppBzjc3Nz6znG0+v36afWY/zR1U1fb9J/5n/T67ZoL8/BwcEgAKiKbr5xnqM9f/bmkE83309vnC8vL78JgBkk0KmMNB3dSB/KD9O336bXjShAunDYTi//Ta+vVlZWtoOpEugAtfJmOJX/78nJSTfHu5vnQOkEOjPrbEqePnAfpQ/gh3npchQsXySk/46v0kXC7/fu3XsVTJxAB2AY7Tne/8iPqqXriK6JO1AKgc7MOTcpf1R6lF+hm76204XBry4KJkegA3CRT6M93UzfNmkHpkGgMxPytDzd4d5stVo/lLJ8fYTyhcCvaar+PBgrgQ7ADeQb6Pkz+o+8PN4NdWASBDpFy2E+Pz//U7qb/XiGp+XX1U1fz4+Ojl6ku/bdYOQEOgB30E1f2znYhxP2bgCMmECnSDUL8091Q6iPhUAHYITOlsTbCBYYGYFOUWoe5p/qpq/nS0tLT4OREOgAjNHpRrCm68BdCHSKsbe397DVav0S4z+vfNZ004f9U8+o351AB2AS8jGrOdb7/f4rsQ7chEBn6tLUvNNut3+r4OZvo/bq6OjoZx/0tyfQAZiCfP76C7EOXIdAZ6p6vd7j9PLEcvYb2bLs/XYEOgBTdnpyi2XwwGUEOlNhan5n3TRNf+DD/WYEOgClyMvg01T9hUfYgPMEOhNnaj4yu+nD/eny8vKz4FoEOgClSZ/lu+ma6FWOdbvBAwKdick7tH/11VdP8g7twcik389nx8fHT9M0fTe4kkAHoHCnG8NaAg/1JdCZiLykfX5+/mX6dj0YB0ver0GgAzALzqbq6bP9qc92qBeBztilOF8fxnknGKdu+kD/z/Ly8pvgQgIdgFnjWXWoF4HOWB0eHj46OTl55nnzyWk2m5sLCwsvgs8IdABm2Nny91cea4PqEuiMTYrzJ+mO71YwDY5iu4BAB6ACuulr2/J3qCaBzliI8yKI9E8IdAAq5rlQh2oR6IycOC+KSD9HoANQUUIdKkKgM1LivEgifUigA1BxQh1mnEBnZMR50UR6CHQAakOow4wS6IxE3q09xfnzoFh2dxfoANSOUIcZI9C5s+E5538GpdsdDAYP6nxOukAHoIbykWzPUqj/6ng2KF8z4A5SnHdSnL8MZsFqo9F4mf/MAgCoi9X0tZWHKXt7e5sBFM0EnVtLobc6nJx3glnyJt1Ff1DHu+gm6AAQ3ZOTk5/v3bv3KoDimKBza1999dWTEOezaL3dbj8JAKCOOq1W62W6af2bVXVQHoHOrfR6vceDweBxMJMajcbj/GcYAEBdbc7Pz79Noe6mPRTEEnduLN9tTRPYP1PkrQazbPfo6Oi7Ou3saok7AFwoL3t/eu/evecBTJUJOjeW7ra+FueVsJputPwWAEDd5WXvv1n2DtMn0LmRw8NDz51XSLrRsmGpOwAwlJe9v3ZtANNjiTvXNjxS7W1QNbVZ6m6JOwBcW3d46ks3gIkxQefaUpz/ElSRpe4AwKc6NpGDyRPoXMve3t5menkYVFJe6p7+jP35AgCf2kqR/taz6TAZAp1rabVa7p5WXPoz/iV9+Nr8DwD4lGk6TIhA54tsDFcbnbm5OZvCAACX2er1eq9N02F8BDpXym/A/X5/M6iFZrP5kyk6AHCZ/Fhc3ul9+PgjMGICnSt9/fXXj8L0vE5WTdEBgC84PTc9TdM9Hgcj5pg1LjU8Vu11CPS6yceu3V9bW9uNinHMGgCMnOPYYIRM0LmU6XltmaIDANeVBzp/pmm6awcYARN0LpWP1AiBXleVnKKboAPA+AwGg2fHx8dPq7gKDybFBJ0LDTf+6AR1tdputzcDAOCaGo3G4zxNt8s73J5A50KtVuunoO5+CACAm+kMd3l/GMCNCXQ+0+v11tPLelBr+RiV/f39jQAAuJm8y/vLg4ODJwHciEDnIjb54FSKdHe/AYDb2kqR/tJRbHB9Ap3PpCj7PiBO/y488qEKANzBQ8+lw/UJdD4yfF6oE/CvfOSaxx0AgLs4fS59+BglcAWBzkeazaYlzXwk/Z14FAAAd9NpNBrOS4cvEOh8JL1x2rmbT7lpAwCMRLrW/MXmcXA5gc4Hwx27PW/Mp1bt5g4AjNCWSIeLCXQ+sGM3l/F3AwAYMTu8wwUEOh80m81vAy7m7wYAMGp5h/fXdniH/2kEJPnuZXqD3Am4xNHR0VqyGzNsf3//VaPR2B0MBt382u/3869nN3+fv1qt1umv7+uvvz79cQAwFul9ePXvv/8+nZyenJys5h8Pf76TBganP07vw50YniyTvs83ik1aq6ubrjMepOuMbkDNCXRO5WeM0wfi64BLpJh9sLKysh0AMCX5mK5hvOfjujo56HPIDwOe2SbSIZkL+NdGwBWGF0PbAQBTsry8/Gb47fan/yzHe7qZnCfwG+mH66buM6czXO4u0qk1E3ROHRwcvEovjljjUumi5/c0QbdZHAAz4/DwsHN8fLx+Ltq/D0pnkk6tCXROpUB/G8PnvOAS3aWlpfsBADNseHToRor1DcFerLxfzINzKyagNgQ6Nojj2qqwURwAnMnPs+el8SnUN9OU/fv8THtQCpFOLQl0bBDHtaUPyu98UAJQVXlJ/MnJSX6c66HpehFEOrXjHHTi7GgT+JJ+v78eAFBRCwsL3RSDz9JXHl7cT9dIP6avP4JpyTv2v86rHAJqQqBztjs3fNHwTFoAqLxhrD8X61Mn0qkVgY7o4trSBco3AQA1c0Gs/5qun7rBpORIf7mzs9MJqDiBjuji2vr9/loAQI0NY/3x4uLi/fS5+CDF+otgEs7OSe8EVJhAB67NzRwA+J+VlZXtFOt5B/h8DOlTU/WxE+lUnl3ciV6v100fKMKL63AWOgBcIV1XbaaXx+na6ttgXLpHR0ffOfqVKjJBBwCAERk+q75u+ftYnU3SnURE5ZigEwcHB4OAa0oTdO8bAHBNw7PVt9JE/VEwas/TdcmPARVigg4AAGMy3FRuc7j7u4n6aG32er1fAipEoAMAwJgJ9fFoNBqPDw4OngRUhEAHAIAJEepjsXV4eOgRAirBs6R4Bp0b8Qw6AIzO/v7+RqvV+i3Feie4i930e/gg3fx4EzDDTNABAGBK8lnqi4uLeZr+o3PU72Q1/f69dEY6s06gE+kD4a+A6+kGADBy+Xi2HOrp26fBbTl+jZkn0AEAoBBLS0tbnk+/kxzpdnZnZgl08u6XOwHX0O/3rbYAgDE720jOsvdb27SzO7NKoJOJLgCAwuRl7ynQH5im38rW3t7ew4AZI9DJz6DvBlxDs9l8GwDAxJxN0/v9/gPT9JvJu+PbNI5ZI9DJgd4NuAZL3AFgOvJu7//888936brt1+C6Vm0ax6wR6Ah0ri39XXG2KABMydra2m6apj82Tb+RTrvd9jw6M0Ogk5ctiy6uJV0MeBwCAKYsT9M9m3596ffqca/XexwwAwQ6cXx83A24hvfv37uZAwAFOHs2PcXnz+mHbqB/Qfp9euJ5dGZBIyBJdxW76Y3rm4BL5KV0i4uL9wMAKMrh4WEnTdNfp69OcJXu0dHRd/lRgYBCmaBzKsWXyShXOjk5+W8AAMXJ03QbyF2L59EpnkDnVHpD3w64mps4AFCosw3khkveuUR+Ht356JRMoHPK7txcw3YAAEVbXFx81mw279vl/XLOR6dkAp1TNv/iS/wdAYDZkJe8513ew+q3y6y22+3fAgok0DmVl0WlN/LtgAv0+/0/bKgCALMjR/rS0pLn0i+Rrns3HL1GiQQ6H6QIswkYF7KJIADMpvxcenp5GnzG0WuUSKDzQbrD+irgAv5uAMDsSpP0rfRZ/mPwKUvdKY5z0PnIwcHBTnpZDfif3fTBvhYAwEzr9XrrzWbzpfPSP5Z+P35eXl5+FlAAE3Q+kt6gfg/4mOk5AFRAitA3efM4O7x/zFJ3SiLQifNSoD8POOfk5MRNGwCoiLMd3kX6Ryx1pxgCnY8Mj9KyWzen8of3vXv3TNABoEIcw/Y5u7pTCoHOR/JRWmmK/iIgTldUbAcAUDk50o+OjkT6OZa6UwKBzmfs2M0ZZ6cCQHXlwYxI/8jq/Pz8LwFTZBd3LvTu3bvXKc42gjp7s7S09F0AAJWWpsY5TF+nb9eD6Pf7D1ZWVrYDpsAEnQulNyYbg9Wc6TkA1INJ+seazeZv+aZFwBQIdC50fHz8PGwWV1t5c7jl5eXnAQDUgkj/SGdubs6GcUyFQOdC+U06vZig1tTJyYmNAgGgZkT6/6Qp+k82jGMaBDqXSm/Qz8IUvXby9DzdNX4eAEDt5EhPcfof56Q7G53pEOhcyhS9nvL0PB+9EgBALZ2dk173SM9no+/v728ETJBA50qm6PVieg4AZGeRHjW/Dmw2m45dY6IEOlcyRa8X03MA4Ey+JhgMBnWP9PVer2fDOCbGOeh8UT5m4quvvvozvUF3gsrK0/PFxcX7AQBwTgrUzXSdUOfnsfPmefeHgysYKxN0vii/Gb1///7noNL6/f7TAAD4xPDo1TpfJ6w6do1JMUHn2t69e/c6TdE3gspJcf77ysrKwwAAuESapD9Lk/Sfop5M0ZkIE3SuLb0h/xg2jKskd4UBgC9Jk/R8vVDXM9JN0ZkIgc61DXfztAy6YvLSdhvDAQDXUecz0tOv/cnOzk4nYIwscefGLHWvDhvDAQA31ev11tM1xOv07WrUz/OlpaUfA8bEBJ0bs9S9MnaH55sCAFzb8vLymxqvqtw0RWecBDo3Zql7NQwGA0vbAYBbWVxcfJauJX6NGpqfn38SMCaWuHNrNd/Jc6blD9ThRi8AALeSJsmrX3311Z/puqITNTPc0b0bMGIm6Nza8fHxVtR3J8+ZlZ87X1pa2goAgDvIR44NH5er3aOPpuiMi0Dn1vKbcp138pxF+c8qf5CmL3sIAAB3VuNHHz2LzlgIdO4kvyn3+/3/hE3jZkL+s/LcOQAwSvl59PTyKmqm3W57XJCRE+jcWd7JczAY/BwULf0Z/Zj/rAIAYMSOjo5+rNuqyvTrfZSfww8YIYHOSKTwe55e7OxeqDQ5fzr8MwIAGLn86OPJyUndzgdfnZubM0VnpOzizkgdHBxspRebZhQkx/nKyspWAACMWQ1P+dkd7ujucU9GwgSdkRruDm6SXghxDgBMUj7lp2ZL3U3RGSkTdMbCJH36xDkAMA37+/sbzWbzddTHbhpSrQWMgAk6Y2GSPl3iHACYlnQNsj0YDH6N+ljNNyUCRsAEnbHq9XqbjUbjt2BSdvOO+jaEAwCmKe9u/tVXX/2Zrks6UQPp17mdrr8eBNyRQGfsUqSvN5vNl3V5g56W/LxXPufcUWoAQAn29vYetlqtl1ET6TrsQV49EHAHlrgzdjkYUzw+qNvZmJOUfm9Pf4/FOQBQinv37r1K1yfbURPp1/ow4I4EOhOxsLDQ/eeff76r2fNIE5F/T9Pv74P8exwAAAVJ0ZrPRq/FEWTp1/ooL+0PuAOBzsTk8yHThPdxevP6OWryRj1mZ8+b599Tv58AQHGGA4S6DGhW2+32ZsAdeAadqTg8POykuHztufTbSb9vf7RarU1TcwCgdHXaMM5mcdyVCTpTkcNycXHxfjiK7abOpuYb4hwAmAV5FWU+AjZqoNFobDhyjbsQ6ExVPi+92WzmUP89uFKemqffq+9SnD8LAIAZko+ArcuGcTaL4y4scacY+cz0FKBPLHv/WN79Pk/N082MVwEAMKPyZDld672O6ts9Ojq6n1cOBNyQCTrFyHdWz5a9O5LtVH5Tf7qwsPCdOAcAZl0+I7wmU/TVVqtlis6tmKBTpLyJXL/f38zHVdRwop7D/Nd0s+KZ3dkBgCqpyxTdZnHclkCnaDULdWEOAFRer9fLz6M/ioo7Ojpas8ydmxLozIz8jHp6yWd+fxsVkjd/Sy+vlpaWngtzAKDqhgOYt1Fxw5N3bO7LjQh0Zk4K9fX08rjZbH4/w1P1fFzai/T1Kj+PFQAANVKHKbpl7tyGQGem7e3tPUyh/jC9wf+QfrgaZctR/nv6ep7erN+YlgMAdVWXKXo+TnhhYaEbcE0CncrIm44Mz51cT6/fRwGGy9ffmJQDAHysDlP0dBPiaboG3Aq4JoFOJaUgXh0uhd9IX+utVuvbcS+HT//+f6WvPBnfzq+m5AAAl6vDju6WuXNTAp3aOIv2/JrCOU/ZO+mnO8N/fPqafu6bS/61fw2/zcvUuzm882v+Sh8sb5aWlrpiHADgZt69e/c6XU9tRIVZ5s5NCHQAAGAq6jBFt8ydm2gGAADAFOQ9evLjgVFhpeyNxGwQ6AAAwNS8f//+16iwFOgbOzs7pZ82RCEEOgAAMDX37t17lV4qvZdPu93eDLgGgQ4AAExbpafoyQ8B12CTOAAAYKryEvD5+fmdqK7do6Oj+2tra0794Uom6AAAwFTlcK34ZnGrc3Nz6wFfINABAICpOzk5eRoVlm5APAz4AkvcAQCAIhwcHORl7lXd8by7tLR0P+AKJugAAEApqrxZXMdxa3yJQAcAAIrQbDafR4W1Wi3L3LmSQAcAAIqwsLDQrfJmcSnQvw+4gkAHAACK0e/3f4/qMkHnSgIdAAAoxvHx8fOortXDw8NOwCUEOgAAUIyqn4mebkBsBFxCoAMAAEWp8jJ3z6FzFYEOAAAUpeLL3DcCLiHQAQCAolR8mbvz0LmUQAcAAIpT8WXuGwEXEOgAAEBxUsS+iopqNpsbARcQ6AAAQHEWFha6g8Hgr6imbwMuINABAIBSVXKK3mg01gMuINABAIAipQl6VZe5rx4eHnYCPiHQAQCAIr1///5NVNTx8fFGwCcEOgAAUKQqH7fWbDYtc+czAh0AACjWYDD4Iyoo/bo6AZ8Q6AAAQLH6/f52VFCaoNvJnc8IdAAAoFgVfg69s7OzsxpwjkAHAACKVeXn0NvtdifgHIEOAAAUrd/v/zcqKP26bBTHRwQ6AABQtBSylVzmbid3PiXQAQCAorXb7e2oIDu58ymBDgAAFG1hYaGbXnajYuzkzqcEOgAAMAuqeB56J+AcgQ4AABRvMBh0o4IODw87AUMCHQAAKF5VN4o7Pj62URwfCHQAAKB4Vd0oLlkNGBLoAABA8YYbxVWOo9Y4T6ADAAAzYTAY/BUV02g0/i9gSKADAAAzIcVs5Z5D7/f79wOGBDoAADATqriTe7PZ/CZgSKADAAAzoaI7uXcChgQ6AAAwK3ajgnZ2duzkzimBDgAAzIR2u13Js9C//vprgc4pgQ4AAMyEqh619v79+05ACHQAAGCGVPGotfRr6gSEQAcAAGZIo9HYCaiouaD29vf3t5rN5pOokH6//8fKyspGAABQNXmCvh4Vkm46dALCBJ04fUOo3KYU6YbD2wAAoHIGg0HldnKv4vU4tyPQySr3hpAm6JV7NgkAgNNA70bFpED/v4AQ6EQ179ilX1Mlz8gEAKg713lUmUCnknfs0gTdGzcAQAVV8Tov/ZruB4RAp6LSTYduAABQRQYxVJZAJz/HY1MKAABmQhWXuDebzW8CQqATp4G+FhXj2SQAgGpynUeVCXQqqdVqeeMGAKgg13lUmUAHAACAAgh08jKhyj3z8vfff7uzCgBQQRW9zusEhECnotbW1gQ6AEAFuc6jygQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQEyfQAcAAIACCHQAAAAogEAHAACAAgh0AAAAKIBABwAAgAIIdAAAACiAQAcAAIACCHQAAAAogEAHAACAAgh0AAAAKIBABwAAgAIIdAAAACiAQAcAAIACCHQAAAAogEAHAACAAgh0AAAAKIBABwAAgAIIdAAAACiAQAcAAIACCHQAAAAogEAHAACAAgh0AAAAKIBABwAAgAIIdAAAACiAQAcAAIACCHQAAAAogEAHAACAAgh0AAAAKIBABwAAgAIIdAAAACiAQAcAAIACCHQAAAAogEAHAACAAgh0AAAAKIBABwAAgAIIdAAAACiAQAcAAIACCHQAAAAowFwAAADMkKWlpUZABZmgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKADAABAAQQ6AAAAFECgAwAAQAEEOgAAABRAoAMAAEABBDoAAAAUQKAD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" alt="Quadrify"></div>
+        <div class="brand-text">
+          <small>Quadrify</small>
+          <strong>Pesquisa e Inteligência Territorial</strong>
+        </div>
+      </div>
+
+      <div class="candidate-chip">
+        Candidato: <span id="candidateName">Nome do candidato</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="kicker">Seleção de variáveis</div>
+        <h1>Seleção das variáveis que devem entrar na análise territorial</h1>
+
+        <div class="intro-text-box">
+          <p>
+            Marque as variáveis desejadas, revise a lista final, envie o resultado por WhatsApp
+            ou baixe o resumo para compartilhar manualmente.
+          </p>
+
+          <p>
+            Para cada variável selecionada, iremos gerar um <strong>mapa por quarteirão</strong> das cidades
+            contratadas. A proposta é justamente conseguir mapear onde estão as pessoas com aquele perfil,
+            onde estão os eleitores com maior aderência àquela pauta e quais são os perfis territoriais,
+            sociais e comportamentais dessas pessoas.
+          </p>
+
+          <p>
+            A seleção abaixo funciona como um cardápio de inteligência territorial: cada variável marcada
+            indica uma dimensão que poderá ser transformada em mapa, leitura estratégica e direcionamento
+            de comunicação para a campanha.
+          </p>
+        </div>
+      </div>
+
+      <aside class="stats-card">
+        <div class="stat">
+          <div class="stat-number" id="totalVariables">0</div>
+          <div class="stat-label">variáveis disponíveis para seleção</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-number" id="totalThemes">0</div>
+          <div class="stat-label">temas organizados automaticamente</div>
+        </div>
+      </aside>
+    </section>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="candidate-field-row">
+          <label for="candidateInput">Nome do candidato</label>
+          <input id="candidateInput" type="text" placeholder="Digite o nome do candidato..." value="Nome do candidato">
+        </div>
+
+        <div class="filters">
+          <input id="searchInput" type="text" placeholder="Buscar variável por palavra-chave...">
+          <select id="themeFilter">
+            <option value="">Todos os temas</option>
+          </select>
+        </div>
+
+        <div class="actions-bar">
+          <button class="btn secondary" onclick="selecionarFiltradas()">Selecionar variáveis filtradas</button>
+          <button class="btn secondary" onclick="limparFiltradas()">Limpar variáveis filtradas</button>
+          <button class="btn danger" onclick="limparTudo()">Limpar tudo</button>
+        </div>
+
+        <div id="groups" class="groups"></div>
+      </section>
+
+      <aside class="result-card">
+        <div class="result-title-row">
+          <h2 class="result-title">Resultado Final</h2>
+          <div class="badge"><span id="selectedCount">0</span></div>
+        </div>
+
+        <div id="selectedBox" class="selected-box"></div>
+
+        <textarea id="resultadoTexto" readonly></textarea>
+
+        <div class="send-grid">
+          <button class="btn" onclick="copiarResultado()">Copiar resultado</button>
+          <button class="btn green" onclick="enviarWhatsApp()">Enviar pelo WhatsApp</button>
+          <button class="btn secondary" onclick="baixarTxt()">Baixar resumo em TXT</button>
+          <button class="btn secondary" onclick="baixarPDF()">Baixar em PDF / imprimir</button>
+        </div>
+
+        <div class="small-note">
+          O WhatsApp abre a conversa com o resultado preenchido. O PDF é baixado diretamente no navegador.
+        </div>
+      </aside>
+    </main>
+
+    <div id="infoModal" class="modal-overlay" onclick="fecharInfoModal(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-kicker">Entenda a variável</div>
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalText" class="modal-text"></p>
+        <div class="modal-actions">
+          <button class="btn secondary" onclick="fecharInfoModal()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_DESTINO = "5512992300818";
+    const CANDIDATO_INICIAL = "Nome do candidato";
+
+    function getCandidatoAtual() {
+      const input = document.getElementById("candidateInput");
+      const valor = input ? input.value.trim() : "";
+      return valor || CANDIDATO_INICIAL || "Candidato não informado";
+    }
+
+    const variaveis = [
+  "Assistência Social - Alta dependência de auxílio e transferência",
+  "Assistência Social - Dependência/apoio a auxílio e transferência de renda",
+  "Assistência Social - Percentil dependência econômica vs Brasil",
+  "Assistência Social - Proteção social, seguridade, assistência, rede pública",
+  "Assistência Social - Vulnerabilidade, cadastro social, demanda por assistência",
+  "Comportamento Político - Baixa informação política, baixa exposição a notícias",
+  "Comportamento Político - Impostos versus eficiência do Estado",
+  "Comportamento Político - Percepção de corrupção, integridade, justiça, punição",
+  "Comportamento Político - Qualidade de gestão, eficiência, entrega de serviços",
+  "Comportamento Político - Sensibilidade a impostos, carga tributária, simplificação",
+  "Comportamento e Rotina - Predominância de Instagram, consumo visual, influenciadores",
+  "Comportamento e Rotina - Predominância de TikTok, vídeos curtos, viralização",
+  "Comportamento e Rotina - Predominância de uso do Facebook, alcance local",
+  "Comunidade e Cuidado - Ações comunitárias, prevenção, agentes, informação",
+  "Comunidade e Cultura - Cultura local, tradição popular, pertencimento comunitário",
+  "Consumo e Finanças - Alta propensão a crédito e parcelamento",
+  "Consumo e Finanças - Alta sensibilidade a preços e promoções",
+  "Consumo e Finanças - Alto consumo premium, marcas e serviços privados",
+  "Consumo e Finanças - Alto endividamento e busca por renegociação",
+  "Consumo e Finanças - Capacidade de compra e consumo local",
+  "Consumo e Finanças - Classe média consolidada, renda estável e consumo",
+  "Consumo e Finanças - Consumo popular, preço, varejo acessível",
+  "Consumo e Finanças - Consumo premium, marcas, serviços privados",
+  "Consumo e Finanças - Crédito para consumo, cartão, parcelamento, limite",
+  "Consumo e Finanças - Endividamento, renegociação, alívio financeiro",
+  "Consumo e Finanças - Forte tração em serviços privados e status",
+  "Consumo e Finanças - Percepção e pressão geral do custo de vida",
+  "Consumo e Finanças - Preferência por varejo popular e preços baixos",
+  "Consumo e Finanças - Pressão de contas básicas, tarifas e serviços",
+  "Consumo e Finanças - Pressão financeira doméstica (contas, renda, casa)",
+  "Consumo e Finanças - Propensão a crédito, financiamento e parcelamento",
+  "Consumo e Finanças - Sensibilidade a preço de supermercado e alimentos",
+  "Demografia por Sexo e Idade - Total de crianças 0–9 residentes no setor",
+  "Demografia por Sexo e Idade - Total de adolescentes com 10–14 anos",
+  "Demografia por Sexo e Idade - Homens de 10–14 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 15–19 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 20–24 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 25–29 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 30–34 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 35–39 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 40–44 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 45–49 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 50–54 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 55–59 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 60–64 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 65–69 anos no setor",
+  "Demografia por Sexo e Idade - Homens com 70–79 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres de 10–14 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 15–19 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 20–24 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 25–29 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 30–34 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 35–39 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 40–44 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 45–49 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 50–54 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 55–59 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 60–64 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 65–69 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 70–79 anos no setor",
+  "Demografia por Sexo e Idade - Mulheres com 80+ anos no setor",
+  "Demografia por Sexo e Idade - Total de pessoas com 15–19 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 20–24 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 25–29 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 30–34 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 30–39 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 40–49 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 50–59 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 60–69 anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 70+ anos",
+  "Demografia por Sexo e Idade - Total de pessoas com 80+ anos",
+  "Desigualdade e Vulnerabilidade - Decil de desigualdade (CV renda) vs Brasil",
+  "Desigualdade e Vulnerabilidade - Percentil coef. variação da renda vs Brasil",
+  "Desigualdade e Vulnerabilidade - Pobreza, insegurança, choque social na pandemia",
+  "Desigualdade e Vulnerabilidade - Sinal de pobreza crítica e alta privação",
+  "Desigualdade e Vulnerabilidade - Sinal de pobreza estrutural e persistente",
+  "Desigualdade e Vulnerabilidade - Vulnerabilidade social agregada (pobreza, risco, acesso)",
+  "Economia e Empreendedorismo - Alta demanda por microcrédito e capital inicial",
+  "Economia e Empreendedorismo - Autônomos, MEIs, informalidade empreendedora, renda variável",
+  "Economia e Empreendedorismo - Autônomos, renda extra, bicos, flexibilidade",
+  "Economia e Empreendedorismo - Capital de giro, fôlego, pequeno negócio",
+  "Economia e Empreendedorismo - Demanda por emprego, renda e oportunidades",
+  "Economia e Empreendedorismo - Emprego formal, estabilidade, renda previsível, benefícios",
+  "Economia e Empreendedorismo - Emprego industrial, fábricas, chão de fábrica",
+  "Economia e Empreendedorismo - Emprego no comércio, serviços, varejo local",
+  "Economia e Empreendedorismo - Emprego, renda, oportunidades, mercado local",
+  "Economia e Empreendedorismo - Microcrédito, MEI, pequenos negócios locais",
+  "Economia e Empreendedorismo - Presença de servidores, empregos públicos, estabilidade",
+  "Economia e Empreendedorismo - Produção rural, agro, cadeias produtivas, renda",
+  "Economia e Empreendedorismo - Trabalhadores em saúde e educação, setor público",
+  "Economia e Empreendedorismo - Trabalho doméstico, cuidadoras, diaristas, renda menor",
+  "Economia e Empreendedorismo - Trabalho informal, bicos, baixa proteção social",
+  "Economia e Patrimônio - Acúmulo patrimonial e propensão a investir",
+  "Economia e Patrimônio - Alto potencial de acúmulo patrimonial",
+  "Economia e Patrimônio - Alto potencial para investimento e poupança",
+  "Economia e Patrimônio - Decil de massa de renda vs Brasil",
+  "Economia e Patrimônio - Decil de massa de renda vs município",
+  "Economia e Patrimônio - Decil de renda per capita vs Brasil",
+  "Economia e Patrimônio - Decil de renda per capita vs município",
+  "Economia e Patrimônio - Elite com renda alta e estabilidade patrimonial",
+  "Economia e Patrimônio - Patrimônio, previdência, poupança de longo prazo",
+  "Economia e Patrimônio - Renda média, formalização, padrão urbano, consumo",
+  "Economia e Patrimônio - Renda per capita estimada (renda/ moradores)",
+  "Economia e Patrimônio - Sinal de elite local (alta renda)",
+  "Economia e Patrimônio - Soma total de renda no setor (massa)",
+  "Educação - Baixa escolaridade, fundamental incompleto, pouca qualificação",
+  "Educação - Escolaridade média, ensino médio completo, formação básica",
+  "Educação - Alta escolaridade, superior/pós, qualificação elevada",
+  "Educação - Alfabetizados de 15–19 anos no setor",
+  "Educação - Alfabetizados de 20–24 anos no setor",
+  "Educação - Alfabetizados de 25–29 anos no setor",
+  "Educação - Alfabetizados de 30–34 anos no setor",
+  "Educação - Alfabetizados de 35–39 anos no setor",
+  "Educação - Alfabetizados de 40–44 anos no setor",
+  "Educação - Alfabetizados de 45–49 anos no setor",
+  "Educação - Alfabetizados de 50–54 anos no setor",
+  "Educação - Alfabetizados de 55–59 anos no setor",
+  "Educação - Alfabetizados de 60–64 anos no setor",
+  "Educação - Alfabetizados de 65–69 anos no setor",
+  "Educação - Alfabetizados de 70–79 anos no setor",
+  "Educação - Alfabetizados de 80+ anos no setor",
+  "Educação - Creche, pré-escola, primeira infância, acesso",
+  "Educação - Educação como mobilidade e oportunidade social",
+  "Educação - Ensino médio/EJA, retorno aos estudos, qualificação",
+  "Educação - Escolaridade, qualificação, produtividade, capital humano",
+  "Educação - Presença de universitários, ensino superior, campus",
+  "Educação - Prioridade em educação dos filhos, futuro",
+  "Educação - Pós-graduação, alta qualificação, capital intelectual",
+  "Educação - Total de pessoas alfabetizadas no setor",
+  "Educação - Técnico e superior, formação profissional, diplomas",
+  "Estratégia Eleitoral - Setor estratégico por volume e relevância eleitoral",
+  "Estratégia Eleitoral - Setor estratégico por volume populacional e renda",
+  "Estratégia Eleitoral - Setor popular com grande volume populacional",
+  "Estrutura Domiciliar - Domicílios ocupados com 1 residente",
+  "Estrutura Domiciliar - Domicílios ocupados com 2 residentes",
+  "Estrutura Domiciliar - Domicílios ocupados com 3 residentes",
+  "Estrutura Domiciliar - Genro/nora do responsável (mora no domicílio)",
+  "Estrutura Domiciliar - Média de moradores por domicílio no setor",
+  "Estrutura Domiciliar - Predomínio de domicílios com muitos moradores",
+  "Estrutura Domiciliar - Sogro/sogra do responsável mora no domicílio",
+  "Estrutura Domiciliar - Soma de moradores nos domicílios ocupados",
+  "Família e Cuidado - Alta demanda por creche e cuidado infantil",
+  "Família e Cuidado - Creche, cuidado infantil, rotina familiar",
+  "Família e Cuidado - Demanda por creche, vagas insuficientes, filas",
+  "Família e Cuidado - Filhos 0–4 do responsável e cônjuge",
+  "Família e Cuidado - Filhos 10–14 do responsável e cônjuge",
+  "Família e Cuidado - Filhos 15–19 do responsável e cônjuge",
+  "Família e Cuidado - Filhos 5–9 do responsável e cônjuge",
+  "Família e Cuidado - Filhos de famílias monoparentais",
+  "Família e Cuidado - Lares chefiados por mulheres (mães solteiras)",
+  "Família e Cuidado - Presença de famílias e demandas de cuidado",
+  "Família e Cuidado - Rede familiar, tempo de cuidado, apoio doméstico",
+  "Família e Cuidado - Responsável homem sem cônjuge residente",
+  "Família e Cuidado - Responsável mulher sem cônjuge residente",
+  "Família e Valores - Arranjos tradicionais, casal com filhos, normas",
+  "Família e Valores - Casal com filhos apenas do casal",
+  "Família e Valores - Casal com filhos de apenas um",
+  "Família e Valores - Casal sem filhos residindo no domicílio",
+  "Família e Valores - Cônjuge de sexo diferente do responsável",
+  "Família e Valores - Cônjuge do mesmo sexo do responsável",
+  "Igualdade e Direitos - Aderência a pautas LGBT, tolerância e direitos",
+  "Igualdade e Direitos - Aderência a pautas de igualdade de gênero",
+  "Igualdade e Direitos - Sensibilidade a antirracismo, inclusão, equidade racial",
+  "Infraestrutura Urbana - Ausência de bueiro/boca de lobo (drenagem)",
+  "Infraestrutura Urbana - Ausência de iluminação pública no setor",
+  "Infraestrutura Urbana - Vias pavimentadas ausentes no setor",
+  "Infraestrutura e Saneamento - Acesso a saúde, água, esgoto, higiene",
+  "Infraestrutura e Saneamento - Coleta regular de lixo por serviço municipal",
+  "Infraestrutura e Saneamento - Domicílios com esgotamento ligado à rede",
+  "Infraestrutura e Saneamento - Domicílios com água encanada da rede",
+  "Inovação e Tecnologia - Inovação, tecnologia, startups, ciência aplicada",
+  "Juventude e Inclusão - Esporte como inclusão, juventude, proteção social",
+  "Juventude e Inclusão - Jovens, internet, redes sociais, consumo digital",
+  "Meio Ambiente e Qualidade Urbana - Pressão ambiental, arborização, lixo, qualidade urbana",
+  "Meio Ambiente e Qualidade Urbana - Trechos com 1 a 2 árvores",
+  "Meio Ambiente e Qualidade Urbana - Trechos com 3 a 4 árvores",
+  "Meio Ambiente e Qualidade Urbana - Trechos com 5+ árvores (alta arborização)",
+  "Meio Ambiente e Qualidade Urbana - Trechos sem árvores / sem arborização",
+  "Mobilidade Social - Ascensão social, progresso, conquista, mobilidade",
+  "Mobilidade Social - Aspiração de ascensão social, bem-estar",
+  "Mobilidade Social - Bolsão de ascensão social e mobilidade econômica",
+  "Mobilidade Social - Busca por estabilidade, previsibilidade, planejamento",
+  "Mobilidade e Acessibilidade - Ausência de calçada/passeio no setor",
+  "Mobilidade e Acessibilidade - Ausência de ciclovia sinalizada no setor",
+  "Mobilidade e Acessibilidade - Ausência de ponto de ônibus/van no setor",
+  "Mobilidade e Acessibilidade - Ausência de rampa para cadeirantes",
+  "Mobilidade e Acessibilidade - Capacidade de circulação de carros e vans",
+  "Mobilidade e Acessibilidade - Capacidade de circulação de ônibus e caminhões",
+  "Mobilidade e Acessibilidade - Circulação de pedestres, motos e bicicletas",
+  "Mobilidade e Acessibilidade - Necessidade de transporte, tempo de deslocamento alto",
+  "Mobilidade e Acessibilidade - Presença de ciclovia sinalizada no setor",
+  "Mobilidade e Acessibilidade - Presença de obstáculos na calçada (sim)",
+  "Mobilidade e Acessibilidade - Presença de ponto de ônibus/van no setor",
+  "Mobilidade e Acessibilidade - Presença de rampa para cadeirantes (sim)",
+  "Mobilidade e Acessibilidade - Transporte, calçadas, acesso a serviços, mobilidade",
+  "Moradia - Alta demanda por casa própria e financiamento",
+  "Moradia - Casa própria via financiamento, crédito imobiliário",
+  "Moradia - Casas em vila/condomínio (padrão coletivo)",
+  "Moradia - Desejo de casa própria, financiamento, estabilidade",
+  "Moradia - Domicílios do tipo apartamento (vertical)",
+  "Moradia - Domicílios do tipo casa (unifamiliar)",
+  "Moradia - Déficit de moradia, adensamento, precariedade",
+  "Moradia - Loteamentos periféricos, expansão urbana, infraestrutura variável",
+  "Moradia - Moradia em condomínios, padrão formal, segurança",
+  "Moradia - Moradores que residem pagando aluguel",
+  "Moradia - Ocupações/assentamentos, vulnerabilidade, irregularidade fundiária",
+  "Moradia - Peso do aluguel e insegurança habitacional",
+  "Moradia - Pressão de moradia e custo de vida",
+  "Moradia - Valorização imobiliária, investimento, demanda por região",
+  "Moradia - Área com valorização imobiliária e demanda elevada",
+  "Proteção Animal - Proteção animal, bem-estar, resgate, políticas pets",
+  "Religião e Valores - Peso evangélico em áreas populares, costumes locais",
+  "Religião e Valores - População idosa, valores tradicionais, conservadorismo cotidiano",
+  "Religião e Valores - Religiosidade, valores morais, costumes, família",
+  "Saúde - Alta demanda por UBS e saúde básica",
+  "Saúde - Atenção primária, UBS, consultas, cobertura básica",
+  "Saúde - Diferenças de acesso, cobertura, resultados de saúde",
+  "Saúde - Doenças crônicas, cuidado do idoso, acesso",
+  "Saúde - Estresse, depressão, vulnerabilidade, suporte psicológico",
+  "Saúde - Houve óbito de morador no período",
+  "Saúde - Não houve óbito de morador no período",
+  "Saúde - Pré-natal, parto, pediatria, proteção infantil",
+  "Saúde - Queixa de falta de médico, atendimento insuficiente",
+  "Saúde - Risco sanitário, comorbidades, exposição, pandemia",
+  "Saúde - UBS, consultas, exames básicos, acesso SUS",
+  "Saúde - Vacinação, prevenção, hábitos saudáveis, rastreio",
+  "Segurança e Valores - Aspiração por segurança, ordem, proteção familiar",
+  "Segurança e Valores - Exposição a violência, medo, criminalidade local",
+  "Segurança e Valores - Risco de violência, crimes, percepção de ordem"
+];
+    const descricoesVariaveis = {
+  "Assistência Social - Alta dependência de auxílio e transferência": "Indica áreas com concentração muito elevada de pessoas dependentes de auxílios, transferências de renda e serviços públicos essenciais. É um perfil territorial de forte dependência de políticas como Bolsa Família, assistência social e acesso recorrente ao SUS.",
+  "Assistência Social - Dependência/apoio a auxílio e transferência de renda": "Identifica territórios onde há uso relevante de auxílios, benefícios sociais e políticas de renda. Não representa necessariamente dependência extrema, mas aponta um público sensível a propostas de proteção social, renda e manutenção de serviços públicos.",
+  "Assistência Social - Percentil dependência econômica vs Brasil": "Compara o grau de dependência econômica do território com o restante do Brasil. Quanto mais alto o percentil, mais aquele setor se destaca nacionalmente pela necessidade de apoio público, renda e proteção econômica.",
+  "Assistência Social - Proteção social, seguridade, assistência, rede pública": "Mostra territórios com pessoas que necessitam de proteção social, seguridade, assistência e rede pública. Também ajuda a localizar eleitores mais receptivos a candidatos que falam de proteção social, cuidado, direitos sociais e presença do Estado.",
+  "Assistência Social - Vulnerabilidade, cadastro social, demanda por assistência": "Aponta áreas com maior vulnerabilidade social, demanda por cadastro social e necessidade de assistência. É uma leitura do perfil territorial de famílias mais expostas a insegurança econômica, risco social e dependência da rede pública.",
+  "Comportamento Político - Baixa informação política, baixa exposição a notícias": "Indica setores com menor exposição a notícias e menor acesso a informação política. São áreas onde a comunicação precisa ser mais direta, simples e territorializada para gerar reconhecimento e confiança.",
+  "Comportamento Político - Impostos versus eficiência do Estado": "Mapeia públicos sensíveis ao debate sobre impostos, eficiência do Estado e retorno dos serviços públicos. É útil para mensagens sobre simplificação, melhor uso do dinheiro público e entrega concreta para a população.",
+  "Comportamento Político - Percepção de corrupção, integridade, justiça, punição": "Identifica territórios onde mensagens sobre integridade, combate à corrupção, justiça e punição tendem a ter maior aderência. Combina percepção política com sensibilidade a discursos de moralização e boa gestão.",
+  "Comportamento Político - Qualidade de gestão, eficiência, entrega de serviços": "Aponta eleitores que valorizam gestão eficiente, entrega de serviços e capacidade administrativa. É uma variável útil para campanhas que querem destacar experiência, resultados e melhoria concreta dos serviços públicos.",
+  "Comportamento Político - Sensibilidade a impostos, carga tributária, simplificação": "Mapeia públicos sensíveis ao debate sobre impostos, eficiência do Estado e retorno dos serviços públicos. É útil para mensagens sobre simplificação, melhor uso do dinheiro público e entrega concreta para a população.",
+  "Comportamento e Rotina - Predominância de Instagram, consumo visual, influenciadores": "Indica maior aderência a comunicação visual e consumo de conteúdo em Instagram. É útil para orientar campanha digital com cards, reels, influenciadores locais e linguagem mais visual.",
+  "Comportamento e Rotina - Predominância de TikTok, vídeos curtos, viralização": "Aponta territórios com maior compatibilidade com vídeos curtos, linguagem rápida e conteúdos de viralização. É uma variável importante para comunicação com públicos jovens ou mais conectados a formatos dinâmicos.",
+  "Comportamento e Rotina - Predominância de uso do Facebook, alcance local": "Mostra áreas onde o Facebook ainda pode ter alcance local relevante. É útil para comunicação comunitária, grupos de bairro, lideranças locais e públicos mais tradicionais na internet.",
+  "Comunidade e Cuidado - Ações comunitárias, prevenção, agentes, informação": "Aponta territórios em que ações comunitárias, prevenção, agentes locais e informação de proximidade podem ter mais força. É útil para campanhas baseadas em cuidado territorial, presença de rua e articulação com redes locais.",
+  "Comunidade e Cultura - Cultura local, tradição popular, pertencimento comunitário": "Identifica áreas onde cultura local, tradição popular e pertencimento comunitário são elementos importantes. Ajuda a orientar mensagens ligadas à identidade do bairro, eventos locais, memória e valorização cultural.",
+  "Consumo e Finanças - Alta propensão a crédito e parcelamento": "Mapeia públicos com maior propensão ao uso de crédito, financiamento, cartão e parcelamento. Indica famílias que organizam consumo por prestações e podem ser sensíveis a propostas de renda, juros e alívio financeiro.",
+  "Consumo e Finanças - Alta sensibilidade a preços e promoções": "Indica áreas com maior sensibilidade a preços, promoções e custo de itens básicos. É uma variável útil para discursos sobre inflação, alimentos, mercado, renda e poder de compra.",
+  "Consumo e Finanças - Alto consumo premium, marcas e serviços privados": "Localiza territórios com maior presença de consumo premium, serviços privados e busca por diferenciação. É útil para pautas de qualidade de vida, gestão, inovação, segurança e eficiência dos serviços.",
+  "Consumo e Finanças - Alto endividamento e busca por renegociação": "Aponta setores com maior pressão de dívidas, renegociação e busca por alívio financeiro. Indica um público sensível a propostas de crédito, renda, proteção econômica e redução do custo de vida.",
+  "Consumo e Finanças - Capacidade de compra e consumo local": "Mostra a força de consumo local e a capacidade de compra do território. Ajuda a identificar áreas com maior dinamismo econômico, circulação de renda e potencial de mobilização comercial.",
+  "Consumo e Finanças - Classe média consolidada, renda estável e consumo": "Identifica áreas de classe média consolidada, com renda mais estável e padrão de consumo estruturado. É útil para mensagens sobre gestão, serviços, segurança, educação e qualidade urbana.",
+  "Consumo e Finanças - Consumo popular, preço, varejo acessível": "Indica territórios com maior presença de consumo popular e preferência por varejo acessível. Ajuda a orientar mensagens sobre preço, renda, comércio local, custo de vida e oportunidades.",
+  "Consumo e Finanças - Consumo premium, marcas, serviços privados": "Localiza territórios com maior presença de consumo premium, serviços privados e busca por diferenciação. É útil para pautas de qualidade de vida, gestão, inovação, segurança e eficiência dos serviços.",
+  "Consumo e Finanças - Crédito para consumo, cartão, parcelamento, limite": "Mapeia públicos com maior propensão ao uso de crédito, financiamento, cartão e parcelamento. Indica famílias que organizam consumo por prestações e podem ser sensíveis a propostas de renda, juros e alívio financeiro.",
+  "Consumo e Finanças - Endividamento, renegociação, alívio financeiro": "Aponta setores com maior pressão de dívidas, renegociação e busca por alívio financeiro. Indica um público sensível a propostas de crédito, renda, proteção econômica e redução do custo de vida.",
+  "Consumo e Finanças - Forte tração em serviços privados e status": "Localiza territórios com maior presença de consumo premium, serviços privados e busca por diferenciação. É útil para pautas de qualidade de vida, gestão, inovação, segurança e eficiência dos serviços.",
+  "Consumo e Finanças - Percepção e pressão geral do custo de vida": "Mapeia territórios com pressão de contas básicas, tarifas, serviços e custo de vida. É uma variável voltada a famílias que sentem mais fortemente o peso do orçamento doméstico.",
+  "Consumo e Finanças - Preferência por varejo popular e preços baixos": "Indica áreas com maior sensibilidade a preços, promoções e custo de itens básicos. É uma variável útil para discursos sobre inflação, alimentos, mercado, renda e poder de compra.",
+  "Consumo e Finanças - Pressão de contas básicas, tarifas e serviços": "Mapeia territórios com pressão de contas básicas, tarifas, serviços e custo de vida. É uma variável voltada a famílias que sentem mais fortemente o peso do orçamento doméstico.",
+  "Consumo e Finanças - Pressão financeira doméstica (contas, renda, casa)": "Mapeia territórios com pressão de contas básicas, tarifas, serviços e custo de vida. É uma variável voltada a famílias que sentem mais fortemente o peso do orçamento doméstico.",
+  "Consumo e Finanças - Propensão a crédito, financiamento e parcelamento": "Mapeia públicos com maior propensão ao uso de crédito, financiamento, cartão e parcelamento. Indica famílias que organizam consumo por prestações e podem ser sensíveis a propostas de renda, juros e alívio financeiro.",
+  "Consumo e Finanças - Sensibilidade a preço de supermercado e alimentos": "Indica áreas com maior sensibilidade a preços, promoções e custo de itens básicos. É uma variável útil para discursos sobre inflação, alimentos, mercado, renda e poder de compra.",
+  "Demografia por Sexo e Idade - Total de crianças 0–9 residentes no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de adolescentes com 10–14 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens de 10–14 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 15–19 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 20–24 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 25–29 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 30–34 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 35–39 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 40–44 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 45–49 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 50–54 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 55–59 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 60–64 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 65–69 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Homens com 70–79 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres de 10–14 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 15–19 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 20–24 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 25–29 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 30–34 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 35–39 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 40–44 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 45–49 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 50–54 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 55–59 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 60–64 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 65–69 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 70–79 anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Mulheres com 80+ anos no setor": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 15–19 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 20–24 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 25–29 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 30–34 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 30–39 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 40–49 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 50–59 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 60–69 anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 70+ anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Demografia por Sexo e Idade - Total de pessoas com 80+ anos": "Indica a concentração territorial desse recorte de sexo e idade no setor. É uma variável de perfil populacional, útil para direcionar linguagem, prioridades de pauta, canais de comunicação e estratégia de mobilização por público.",
+  "Desigualdade e Vulnerabilidade - Decil de desigualdade (CV renda) vs Brasil": "Compara o território com outros setores a partir de indicadores de desigualdade ou vulnerabilidade. Ajuda a entender se aquela área está entre as mais críticas, intermediárias ou menos vulneráveis dentro da escala analisada.",
+  "Desigualdade e Vulnerabilidade - Percentil coef. variação da renda vs Brasil": "Compara o território com outros setores a partir de indicadores de desigualdade ou vulnerabilidade. Ajuda a entender se aquela área está entre as mais críticas, intermediárias ou menos vulneráveis dentro da escala analisada.",
+  "Desigualdade e Vulnerabilidade - Pobreza, insegurança, choque social na pandemia": "Aponta territórios com sinais de pobreza, privação e insegurança social. É útil para pautas de assistência, renda, proteção social, acesso a serviços públicos e redução de desigualdades.",
+  "Desigualdade e Vulnerabilidade - Sinal de pobreza crítica e alta privação": "Aponta territórios com sinais de pobreza, privação e insegurança social. É útil para pautas de assistência, renda, proteção social, acesso a serviços públicos e redução de desigualdades.",
+  "Desigualdade e Vulnerabilidade - Sinal de pobreza estrutural e persistente": "Aponta territórios com sinais de pobreza, privação e insegurança social. É útil para pautas de assistência, renda, proteção social, acesso a serviços públicos e redução de desigualdades.",
+  "Desigualdade e Vulnerabilidade - Vulnerabilidade social agregada (pobreza, risco, acesso)": "Aponta territórios com sinais de pobreza, privação e insegurança social. É útil para pautas de assistência, renda, proteção social, acesso a serviços públicos e redução de desigualdades.",
+  "Economia e Empreendedorismo - Alta demanda por microcrédito e capital inicial": "Identifica áreas com presença ou demanda de pequenos negócios, MEIs, microcrédito e capital inicial. É útil para campanhas que falam com empreendedores locais, autônomos e trabalhadores por conta própria.",
+  "Economia e Empreendedorismo - Autônomos, MEIs, informalidade empreendedora, renda variável": "Identifica áreas com presença ou demanda de pequenos negócios, MEIs, microcrédito e capital inicial. É útil para campanhas que falam com empreendedores locais, autônomos e trabalhadores por conta própria.",
+  "Economia e Empreendedorismo - Autônomos, renda extra, bicos, flexibilidade": "Mapeia territórios com maior presença de autônomos, trabalhadores informais, bicos e renda variável. Indica um público sensível a renda, crédito, formalização, oportunidades e proteção econômica.",
+  "Economia e Empreendedorismo - Capital de giro, fôlego, pequeno negócio": "Identifica áreas com presença ou demanda de pequenos negócios, MEIs, microcrédito e capital inicial. É útil para campanhas que falam com empreendedores locais, autônomos e trabalhadores por conta própria.",
+  "Economia e Empreendedorismo - Demanda por emprego, renda e oportunidades": "Indica a estrutura econômica e ocupacional do território, mostrando perfis ligados a emprego, renda, mercado local, informalidade, empreendedorismo e oportunidades.",
+  "Economia e Empreendedorismo - Emprego formal, estabilidade, renda previsível, benefícios": "Aponta áreas com maior presença de emprego formal, estabilidade e renda previsível. É útil para mensagens sobre segurança econômica, direitos, benefícios e desenvolvimento local.",
+  "Economia e Empreendedorismo - Emprego industrial, fábricas, chão de fábrica": "Identifica territórios associados ao emprego industrial e ao trabalho de chão de fábrica. Ajuda a orientar pautas sobre indústria, qualificação profissional, renda e desenvolvimento produtivo.",
+  "Economia e Empreendedorismo - Emprego no comércio, serviços, varejo local": "Localiza áreas com maior relação com comércio, serviços e varejo local. É útil para propostas voltadas a comércio de bairro, geração de emprego, consumo local e dinamismo econômico.",
+  "Economia e Empreendedorismo - Emprego, renda, oportunidades, mercado local": "Indica a estrutura econômica e ocupacional do território, mostrando perfis ligados a emprego, renda, mercado local, informalidade, empreendedorismo e oportunidades.",
+  "Economia e Empreendedorismo - Microcrédito, MEI, pequenos negócios locais": "Identifica áreas com presença ou demanda de pequenos negócios, MEIs, microcrédito e capital inicial. É útil para campanhas que falam com empreendedores locais, autônomos e trabalhadores por conta própria.",
+  "Economia e Empreendedorismo - Presença de servidores, empregos públicos, estabilidade": "Indica territórios com maior presença de servidores e empregos públicos. Ajuda a orientar mensagens sobre serviço público, estabilidade, valorização profissional e qualidade da gestão.",
+  "Economia e Empreendedorismo - Produção rural, agro, cadeias produtivas, renda": "Aponta áreas com relação mais forte com produção rural, agro e cadeias produtivas. É útil para pautas de renda rural, infraestrutura, crédito, logística e desenvolvimento do interior.",
+  "Economia e Empreendedorismo - Trabalhadores em saúde e educação, setor público": "Identifica territórios com presença relevante de trabalhadores de saúde, educação e setor público. É uma variável útil para mensagens de valorização profissional, serviços públicos e condições de trabalho.",
+  "Economia e Empreendedorismo - Trabalho doméstico, cuidadoras, diaristas, renda menor": "Mapeia áreas com maior presença de trabalho doméstico, cuidadoras, diaristas e ocupações de menor renda. Ajuda a orientar pautas de renda, proteção social, transporte, cuidado e direitos trabalhistas.",
+  "Economia e Empreendedorismo - Trabalho informal, bicos, baixa proteção social": "Mapeia territórios com maior presença de autônomos, trabalhadores informais, bicos e renda variável. Indica um público sensível a renda, crédito, formalização, oportunidades e proteção econômica.",
+  "Economia e Patrimônio - Acúmulo patrimonial e propensão a investir": "Identifica territórios com maior potencial de patrimônio, poupança, investimento ou estabilidade financeira. É útil para pautas de segurança econômica, planejamento, gestão e proteção de longo prazo.",
+  "Economia e Patrimônio - Alto potencial de acúmulo patrimonial": "Identifica territórios com maior potencial de patrimônio, poupança, investimento ou estabilidade financeira. É útil para pautas de segurança econômica, planejamento, gestão e proteção de longo prazo.",
+  "Economia e Patrimônio - Alto potencial para investimento e poupança": "Identifica territórios com maior potencial de patrimônio, poupança, investimento ou estabilidade financeira. É útil para pautas de segurança econômica, planejamento, gestão e proteção de longo prazo.",
+  "Economia e Patrimônio - Decil de massa de renda vs Brasil": "Compara a renda ou massa de renda do território com outros setores do município ou do Brasil. Ajuda a entender a posição relativa daquela área na distribuição econômica.",
+  "Economia e Patrimônio - Decil de massa de renda vs município": "Compara a renda ou massa de renda do território com outros setores do município ou do Brasil. Ajuda a entender a posição relativa daquela área na distribuição econômica.",
+  "Economia e Patrimônio - Decil de renda per capita vs Brasil": "Compara a renda ou massa de renda do território com outros setores do município ou do Brasil. Ajuda a entender a posição relativa daquela área na distribuição econômica.",
+  "Economia e Patrimônio - Decil de renda per capita vs município": "Compara a renda ou massa de renda do território com outros setores do município ou do Brasil. Ajuda a entender a posição relativa daquela área na distribuição econômica.",
+  "Economia e Patrimônio - Elite com renda alta e estabilidade patrimonial": "Aponta setores de renda alta ou elite local. Ajuda a identificar públicos com maior capacidade financeira, consumo qualificado e sensibilidade a pautas de gestão, segurança, eficiência e serviços.",
+  "Economia e Patrimônio - Patrimônio, previdência, poupança de longo prazo": "Identifica territórios com maior potencial de patrimônio, poupança, investimento ou estabilidade financeira. É útil para pautas de segurança econômica, planejamento, gestão e proteção de longo prazo.",
+  "Economia e Patrimônio - Renda média, formalização, padrão urbano, consumo": "Indica padrão de renda, formalização e consumo urbano do território. É útil para pautas de classe média, qualidade de serviços, segurança, gestão e mobilidade social.",
+  "Economia e Patrimônio - Renda per capita estimada (renda/ moradores)": "Estima a renda disponível por morador no território. É uma variável de perfil econômico que ajuda a diferenciar áreas populares, intermediárias e de maior renda.",
+  "Economia e Patrimônio - Sinal de elite local (alta renda)": "Aponta setores de renda alta ou elite local. Ajuda a identificar públicos com maior capacidade financeira, consumo qualificado e sensibilidade a pautas de gestão, segurança, eficiência e serviços.",
+  "Economia e Patrimônio - Soma total de renda no setor (massa)": "Mostra a soma total de renda concentrada no setor. Ajuda a identificar áreas com maior volume econômico agregado, mesmo quando o território combina diferentes perfis de renda.",
+  "Educação - Baixa escolaridade, fundamental incompleto, pouca qualificação": "Indica territórios com maior presença de baixa escolaridade e menor qualificação formal. É útil para pautas de EJA, qualificação profissional, empregabilidade e acesso a oportunidades.",
+  "Educação - Escolaridade média, ensino médio completo, formação básica": "Aponta áreas com escolaridade intermediária, especialmente ensino médio completo ou formação básica. Ajuda a orientar propostas de qualificação, emprego, ensino técnico e ascensão social.",
+  "Educação - Alta escolaridade, superior/pós, qualificação elevada": "Mostra territórios com maior presença de ensino superior, pós-graduação ou qualificação elevada. É útil para pautas de inovação, tecnologia, gestão, ciência, serviços qualificados e produtividade.",
+  "Educação - Alfabetizados de 15–19 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 20–24 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 25–29 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 30–34 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 35–39 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 40–44 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 45–49 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 50–54 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 55–59 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 60–64 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 65–69 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 70–79 anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Alfabetizados de 80+ anos no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Creche, pré-escola, primeira infância, acesso": "Mapeia demanda e presença de primeira infância, creche e pré-escola. É útil para propostas de vagas, cuidado infantil, educação básica e apoio às famílias.",
+  "Educação - Educação como mobilidade e oportunidade social": "Mostra territórios onde a educação aparece como vetor de mobilidade social e oportunidade. Também pode indicar eleitores mais receptivos a candidatos que falam de futuro, qualificação e ascensão.",
+  "Educação - Ensino médio/EJA, retorno aos estudos, qualificação": "Representa o perfil educacional do território, ajudando a entender escolaridade, qualificação, capital humano e demandas por educação, creche, ensino técnico ou superior.",
+  "Educação - Escolaridade, qualificação, produtividade, capital humano": "Representa o perfil educacional do território, ajudando a entender escolaridade, qualificação, capital humano e demandas por educação, creche, ensino técnico ou superior.",
+  "Educação - Presença de universitários, ensino superior, campus": "Mostra territórios com maior presença de ensino superior, pós-graduação ou qualificação elevada. É útil para pautas de inovação, tecnologia, gestão, ciência, serviços qualificados e produtividade.",
+  "Educação - Prioridade em educação dos filhos, futuro": "Indica áreas onde a prioridade em educação dos filhos tende a ser relevante. Ajuda a orientar mensagens sobre escola, creche, segurança no entorno escolar, futuro e oportunidades.",
+  "Educação - Pós-graduação, alta qualificação, capital intelectual": "Mostra territórios com maior presença de ensino superior, pós-graduação ou qualificação elevada. É útil para pautas de inovação, tecnologia, gestão, ciência, serviços qualificados e produtividade.",
+  "Educação - Total de pessoas alfabetizadas no setor": "Indica o volume de pessoas alfabetizadas nesse recorte etário no setor. É uma variável de perfil educacional e demográfico, útil para leitura de capital humano e acesso básico à educação.",
+  "Educação - Técnico e superior, formação profissional, diplomas": "Mostra territórios com maior presença de ensino superior, pós-graduação ou qualificação elevada. É útil para pautas de inovação, tecnologia, gestão, ciência, serviços qualificados e produtividade.",
+  "Estratégia Eleitoral - Setor estratégico por volume e relevância eleitoral": "Indica setores estratégicos pelo volume populacional, renda ou relevância eleitoral. É uma variável voltada à priorização de território, ajudando a escolher onde a campanha pode ter maior retorno político e operacional.",
+  "Estratégia Eleitoral - Setor estratégico por volume populacional e renda": "Indica setores estratégicos pelo volume populacional, renda ou relevância eleitoral. É uma variável voltada à priorização de território, ajudando a escolher onde a campanha pode ter maior retorno político e operacional.",
+  "Estratégia Eleitoral - Setor popular com grande volume populacional": "Indica setores estratégicos pelo volume populacional, renda ou relevância eleitoral. É uma variável voltada à priorização de território, ajudando a escolher onde a campanha pode ter maior retorno político e operacional.",
+  "Estrutura Domiciliar - Domicílios ocupados com 1 residente": "Mostra a presença de domicílios com esse tamanho familiar no setor. Ajuda a entender composição domiciliar, rotina, demanda por serviços e perfil de comunicação.",
+  "Estrutura Domiciliar - Domicílios ocupados com 2 residentes": "Mostra a presença de domicílios com esse tamanho familiar no setor. Ajuda a entender composição domiciliar, rotina, demanda por serviços e perfil de comunicação.",
+  "Estrutura Domiciliar - Domicílios ocupados com 3 residentes": "Mostra a presença de domicílios com esse tamanho familiar no setor. Ajuda a entender composição domiciliar, rotina, demanda por serviços e perfil de comunicação.",
+  "Estrutura Domiciliar - Genro/nora do responsável (mora no domicílio)": "Indica arranjos familiares ampliados dentro do domicílio, com presença de parentes do responsável. Ajuda a entender redes familiares, cuidado intergeracional e composição doméstica.",
+  "Estrutura Domiciliar - Média de moradores por domicílio no setor": "Identifica territórios com domicílios maiores ou maior adensamento familiar. É útil para pautas de moradia, saneamento, cuidado, assistência e infraestrutura urbana.",
+  "Estrutura Domiciliar - Predomínio de domicílios com muitos moradores": "Identifica territórios com domicílios maiores ou maior adensamento familiar. É útil para pautas de moradia, saneamento, cuidado, assistência e infraestrutura urbana.",
+  "Estrutura Domiciliar - Sogro/sogra do responsável mora no domicílio": "Indica arranjos familiares ampliados dentro do domicílio, com presença de parentes do responsável. Ajuda a entender redes familiares, cuidado intergeracional e composição doméstica.",
+  "Estrutura Domiciliar - Soma de moradores nos domicílios ocupados": "Representa a composição dos domicílios e o tamanho das famílias no território. Ajuda a mapear demandas por moradia, cuidado, assistência, infraestrutura e serviços públicos.",
+  "Família e Cuidado - Alta demanda por creche e cuidado infantil": "Indica territórios com maior demanda por creche, cuidado infantil e apoio à rotina familiar. É útil para propostas de vagas, primeira infância, tempo de cuidado e suporte às famílias.",
+  "Família e Cuidado - Creche, cuidado infantil, rotina familiar": "Indica territórios com maior demanda por creche, cuidado infantil e apoio à rotina familiar. É útil para propostas de vagas, primeira infância, tempo de cuidado e suporte às famílias.",
+  "Família e Cuidado - Demanda por creche, vagas insuficientes, filas": "Indica territórios com maior demanda por creche, cuidado infantil e apoio à rotina familiar. É útil para propostas de vagas, primeira infância, tempo de cuidado e suporte às famílias.",
+  "Família e Cuidado - Filhos 0–4 do responsável e cônjuge": "Mostra a presença de filhos em determinada faixa etária no domicílio. Ajuda a orientar pautas de infância, juventude, educação, saúde, esporte, assistência e rotina familiar.",
+  "Família e Cuidado - Filhos 10–14 do responsável e cônjuge": "Mostra a presença de filhos em determinada faixa etária no domicílio. Ajuda a orientar pautas de infância, juventude, educação, saúde, esporte, assistência e rotina familiar.",
+  "Família e Cuidado - Filhos 15–19 do responsável e cônjuge": "Mostra a presença de filhos em determinada faixa etária no domicílio. Ajuda a orientar pautas de infância, juventude, educação, saúde, esporte, assistência e rotina familiar.",
+  "Família e Cuidado - Filhos 5–9 do responsável e cônjuge": "Mostra a presença de filhos em determinada faixa etária no domicílio. Ajuda a orientar pautas de infância, juventude, educação, saúde, esporte, assistência e rotina familiar.",
+  "Família e Cuidado - Filhos de famílias monoparentais": "Aponta famílias em que os filhos vivem com apenas um responsável. É um perfil associado a maior sobrecarga de cuidado, necessidade de apoio público, renda, creche, escola e proteção social.",
+  "Família e Cuidado - Lares chefiados por mulheres (mães solteiras)": "Identifica áreas com lares chefiados por mulheres, especialmente associadas à sobrecarga de cuidado e responsabilidade familiar. É útil para pautas de renda, creche, segurança, assistência e autonomia econômica.",
+  "Família e Cuidado - Presença de famílias e demandas de cuidado": "Representa demandas familiares, cuidado infantil, presença de filhos e redes domésticas de apoio. Ajuda a orientar políticas para famílias, mulheres, infância, renda e cuidado.",
+  "Família e Cuidado - Rede familiar, tempo de cuidado, apoio doméstico": "Representa demandas familiares, cuidado infantil, presença de filhos e redes domésticas de apoio. Ajuda a orientar políticas para famílias, mulheres, infância, renda e cuidado.",
+  "Família e Cuidado - Responsável homem sem cônjuge residente": "Mapeia domicílios com responsável sem cônjuge residente. Ajuda a entender arranjos familiares, redes de cuidado e necessidade de apoio social no território.",
+  "Família e Cuidado - Responsável mulher sem cônjuge residente": "Mapeia domicílios com responsável sem cônjuge residente. Ajuda a entender arranjos familiares, redes de cuidado e necessidade de apoio social no território.",
+  "Família e Valores - Arranjos tradicionais, casal com filhos, normas": "Mostra arranjos familiares e composição conjugal do domicílio. É útil para leituras de família, valores, cuidado, composição doméstica e sensibilidade a pautas familiares.",
+  "Família e Valores - Casal com filhos apenas do casal": "Mostra arranjos familiares e composição conjugal do domicílio. É útil para leituras de família, valores, cuidado, composição doméstica e sensibilidade a pautas familiares.",
+  "Família e Valores - Casal com filhos de apenas um": "Mostra arranjos familiares e composição conjugal do domicílio. É útil para leituras de família, valores, cuidado, composição doméstica e sensibilidade a pautas familiares.",
+  "Família e Valores - Casal sem filhos residindo no domicílio": "Mostra arranjos familiares e composição conjugal do domicílio. É útil para leituras de família, valores, cuidado, composição doméstica e sensibilidade a pautas familiares.",
+  "Família e Valores - Cônjuge de sexo diferente do responsável": "Mostra arranjos familiares e composição conjugal do domicílio. É útil para leituras de família, valores, cuidado, composição doméstica e sensibilidade a pautas familiares.",
+  "Família e Valores - Cônjuge do mesmo sexo do responsável": "Indica presença de arranjos familiares com cônjuge do mesmo sexo do responsável. A variável pode ser usada para leitura de diversidade familiar, valores, tolerância e direitos no território.",
+  "Igualdade e Direitos - Aderência a pautas LGBT, tolerância e direitos": "Aponta territórios com maior aderência potencial a pautas LGBT, tolerância e direitos. É uma variável de sensibilidade política e comportamental, útil para campanhas de inclusão e diversidade.",
+  "Igualdade e Direitos - Aderência a pautas de igualdade de gênero": "Identifica áreas com maior aderência a pautas de igualdade de gênero. Ajuda a orientar mensagens sobre direitos das mulheres, combate à violência, autonomia econômica e representação.",
+  "Igualdade e Direitos - Sensibilidade a antirracismo, inclusão, equidade racial": "Mapeia territórios com sensibilidade a pautas de antirracismo, inclusão e equidade racial. É útil para propostas de igualdade, reparação, oportunidades, cultura, juventude e combate à discriminação.",
+  "Infraestrutura Urbana - Ausência de bueiro/boca de lobo (drenagem)": "Mostra áreas com ausência de bueiro ou boca de lobo, indicando problemas de drenagem urbana. É útil para pautas de enchentes, manutenção, saneamento, infraestrutura e zeladoria.",
+  "Infraestrutura Urbana - Ausência de iluminação pública no setor": "Identifica setores com ausência de iluminação pública. É uma variável de realidade urbana, útil para pautas de segurança, manutenção, zeladoria, mobilidade noturna e qualidade do bairro.",
+  "Infraestrutura Urbana - Vias pavimentadas ausentes no setor": "Aponta setores com ausência de vias pavimentadas. Ajuda a mapear demandas de infraestrutura, mobilidade, acesso a serviços, dignidade urbana e presença do poder público.",
+  "Infraestrutura e Saneamento - Acesso a saúde, água, esgoto, higiene": "Mapeia acesso a água, esgoto, higiene e saneamento básico. É uma variável de realidade territorial, essencial para pautas de saúde pública, dignidade, infraestrutura e redução de desigualdades.",
+  "Infraestrutura e Saneamento - Coleta regular de lixo por serviço municipal": "Indica presença de coleta regular de lixo por serviço municipal. Ajuda a avaliar qualidade da infraestrutura urbana, serviços públicos, limpeza e rotina de zeladoria no território.",
+  "Infraestrutura e Saneamento - Domicílios com esgotamento ligado à rede": "Representa condições de saneamento, água, esgoto, higiene, coleta e infraestrutura básica. É útil para mapear carências e orientar propostas de saúde, dignidade e qualidade urbana.",
+  "Infraestrutura e Saneamento - Domicílios com água encanada da rede": "Mapeia acesso a água, esgoto, higiene e saneamento básico. É uma variável de realidade territorial, essencial para pautas de saúde pública, dignidade, infraestrutura e redução de desigualdades.",
+  "Inovação e Tecnologia - Inovação, tecnologia, startups, ciência aplicada": "Indica maior aderência potencial a temas de inovação, tecnologia, startups e ciência aplicada. É útil para públicos mais qualificados, urbanos ou conectados a agendas de modernização, produtividade e futuro.",
+  "Juventude e Inclusão - Esporte como inclusão, juventude, proteção social": "Aponta territórios onde esporte pode funcionar como pauta de inclusão, proteção social e juventude. É útil para propostas de equipamentos esportivos, lazer, prevenção e oportunidades para jovens.",
+  "Juventude e Inclusão - Jovens, internet, redes sociais, consumo digital": "Identifica áreas com juventude, uso de internet, redes sociais e consumo digital. Ajuda a orientar linguagem, canais, formatos e pautas voltadas a públicos jovens e conectados.",
+  "Meio Ambiente e Qualidade Urbana - Pressão ambiental, arborização, lixo, qualidade urbana": "Mostra o nível de arborização e qualidade ambiental do entorno urbano. É útil para pautas de meio ambiente, conforto térmico, qualidade de vida, zeladoria e planejamento urbano.",
+  "Meio Ambiente e Qualidade Urbana - Trechos com 1 a 2 árvores": "Mostra o nível de arborização e qualidade ambiental do entorno urbano. É útil para pautas de meio ambiente, conforto térmico, qualidade de vida, zeladoria e planejamento urbano.",
+  "Meio Ambiente e Qualidade Urbana - Trechos com 3 a 4 árvores": "Mostra o nível de arborização e qualidade ambiental do entorno urbano. É útil para pautas de meio ambiente, conforto térmico, qualidade de vida, zeladoria e planejamento urbano.",
+  "Meio Ambiente e Qualidade Urbana - Trechos com 5+ árvores (alta arborização)": "Mostra o nível de arborização e qualidade ambiental do entorno urbano. É útil para pautas de meio ambiente, conforto térmico, qualidade de vida, zeladoria e planejamento urbano.",
+  "Meio Ambiente e Qualidade Urbana - Trechos sem árvores / sem arborização": "Mostra o nível de arborização e qualidade ambiental do entorno urbano. É útil para pautas de meio ambiente, conforto térmico, qualidade de vida, zeladoria e planejamento urbano.",
+  "Mobilidade Social - Ascensão social, progresso, conquista, mobilidade": "Indica territórios associados a ascensão social, progresso, estabilidade e busca por melhoria de vida. É útil para mensagens sobre oportunidade, educação, renda, empreendedorismo, segurança econômica e futuro.",
+  "Mobilidade Social - Aspiração de ascensão social, bem-estar": "Indica territórios associados a ascensão social, progresso, estabilidade e busca por melhoria de vida. É útil para mensagens sobre oportunidade, educação, renda, empreendedorismo, segurança econômica e futuro.",
+  "Mobilidade Social - Bolsão de ascensão social e mobilidade econômica": "Indica territórios associados a ascensão social, progresso, estabilidade e busca por melhoria de vida. É útil para mensagens sobre oportunidade, educação, renda, empreendedorismo, segurança econômica e futuro.",
+  "Mobilidade Social - Busca por estabilidade, previsibilidade, planejamento": "Indica territórios associados a ascensão social, progresso, estabilidade e busca por melhoria de vida. É útil para mensagens sobre oportunidade, educação, renda, empreendedorismo, segurança econômica e futuro.",
+  "Mobilidade e Acessibilidade - Ausência de calçada/passeio no setor": "Mapeia presença ou ausência de calçada e condições de circulação de pedestres. É uma variável de realidade urbana, útil para acessibilidade, segurança viária, idosos, pessoas com deficiência e mobilidade cotidiana.",
+  "Mobilidade e Acessibilidade - Ausência de ciclovia sinalizada no setor": "Indica presença ou ausência de ciclovia sinalizada no setor. Ajuda a orientar propostas de mobilidade ativa, segurança viária, transporte sustentável e infraestrutura urbana.",
+  "Mobilidade e Acessibilidade - Ausência de ponto de ônibus/van no setor": "Aponta demanda ou presença de transporte coletivo e necessidade de deslocamento. Ajuda a mapear áreas sensíveis a tempo de viagem, acesso a serviços, pontos de ônibus e mobilidade urbana.",
+  "Mobilidade e Acessibilidade - Ausência de rampa para cadeirantes": "Mostra condições de acessibilidade para cadeirantes e pessoas com mobilidade reduzida. É útil para pautas de inclusão, calçadas, rampas, transporte e direito à cidade.",
+  "Mobilidade e Acessibilidade - Capacidade de circulação de carros e vans": "Indica perfil de circulação no território, seja por pedestres, motos, bicicletas, carros, vans, ônibus ou caminhões. Ajuda a orientar propostas de trânsito, transporte, acessibilidade e infraestrutura viária.",
+  "Mobilidade e Acessibilidade - Capacidade de circulação de ônibus e caminhões": "Indica perfil de circulação no território, seja por pedestres, motos, bicicletas, carros, vans, ônibus ou caminhões. Ajuda a orientar propostas de trânsito, transporte, acessibilidade e infraestrutura viária.",
+  "Mobilidade e Acessibilidade - Circulação de pedestres, motos e bicicletas": "Indica perfil de circulação no território, seja por pedestres, motos, bicicletas, carros, vans, ônibus ou caminhões. Ajuda a orientar propostas de trânsito, transporte, acessibilidade e infraestrutura viária.",
+  "Mobilidade e Acessibilidade - Necessidade de transporte, tempo de deslocamento alto": "Aponta demanda ou presença de transporte coletivo e necessidade de deslocamento. Ajuda a mapear áreas sensíveis a tempo de viagem, acesso a serviços, pontos de ônibus e mobilidade urbana.",
+  "Mobilidade e Acessibilidade - Presença de ciclovia sinalizada no setor": "Indica presença ou ausência de ciclovia sinalizada no setor. Ajuda a orientar propostas de mobilidade ativa, segurança viária, transporte sustentável e infraestrutura urbana.",
+  "Mobilidade e Acessibilidade - Presença de obstáculos na calçada (sim)": "Mapeia presença ou ausência de calçada e condições de circulação de pedestres. É uma variável de realidade urbana, útil para acessibilidade, segurança viária, idosos, pessoas com deficiência e mobilidade cotidiana.",
+  "Mobilidade e Acessibilidade - Presença de ponto de ônibus/van no setor": "Aponta demanda ou presença de transporte coletivo e necessidade de deslocamento. Ajuda a mapear áreas sensíveis a tempo de viagem, acesso a serviços, pontos de ônibus e mobilidade urbana.",
+  "Mobilidade e Acessibilidade - Presença de rampa para cadeirantes (sim)": "Mostra condições de acessibilidade para cadeirantes e pessoas com mobilidade reduzida. É útil para pautas de inclusão, calçadas, rampas, transporte e direito à cidade.",
+  "Mobilidade e Acessibilidade - Transporte, calçadas, acesso a serviços, mobilidade": "Mapeia presença ou ausência de calçada e condições de circulação de pedestres. É uma variável de realidade urbana, útil para acessibilidade, segurança viária, idosos, pessoas com deficiência e mobilidade cotidiana.",
+  "Moradia - Alta demanda por casa própria e financiamento": "Mapeia territórios com demanda por casa própria, financiamento e estabilidade residencial. É útil para pautas de habitação, crédito imobiliário, regularização e segurança familiar.",
+  "Moradia - Casa própria via financiamento, crédito imobiliário": "Mapeia territórios com demanda por casa própria, financiamento e estabilidade residencial. É útil para pautas de habitação, crédito imobiliário, regularização e segurança familiar.",
+  "Moradia - Casas em vila/condomínio (padrão coletivo)": "Mostra presença de moradias do tipo casa. É útil para leitura de padrão residencial, infraestrutura local, família, bairro e demanda por serviços urbanos.",
+  "Moradia - Desejo de casa própria, financiamento, estabilidade": "Mapeia territórios com demanda por casa própria, financiamento e estabilidade residencial. É útil para pautas de habitação, crédito imobiliário, regularização e segurança familiar.",
+  "Moradia - Domicílios do tipo apartamento (vertical)": "Indica presença de domicílios do tipo apartamento e maior verticalização. Ajuda a entender padrão urbano, densidade, condomínios, serviços e perfil residencial.",
+  "Moradia - Domicílios do tipo casa (unifamiliar)": "Mostra presença de moradias do tipo casa. É útil para leitura de padrão residencial, infraestrutura local, família, bairro e demanda por serviços urbanos.",
+  "Moradia - Déficit de moradia, adensamento, precariedade": "Aponta territórios com sinais de déficit habitacional, adensamento, precariedade ou irregularidade fundiária. É útil para pautas de habitação, regularização, infraestrutura e assistência.",
+  "Moradia - Loteamentos periféricos, expansão urbana, infraestrutura variável": "Aponta áreas de expansão urbana, loteamentos periféricos e infraestrutura variável. É útil para pautas de transporte, saneamento, pavimentação, iluminação e serviços públicos.",
+  "Moradia - Moradia em condomínios, padrão formal, segurança": "Identifica moradias em vila ou condomínio, associadas a padrão coletivo, formalidade e busca por segurança. Ajuda a orientar leitura de renda, urbanização e perfil residencial.",
+  "Moradia - Moradores que residem pagando aluguel": "Mapeia moradores que residem pagando aluguel, indicando mobilidade residencial e possível pressão do custo de moradia. É útil para propostas de habitação, renda, aluguel social e estabilidade familiar.",
+  "Moradia - Ocupações/assentamentos, vulnerabilidade, irregularidade fundiária": "Aponta territórios com sinais de déficit habitacional, adensamento, precariedade ou irregularidade fundiária. É útil para pautas de habitação, regularização, infraestrutura e assistência.",
+  "Moradia - Peso do aluguel e insegurança habitacional": "Mapeia moradores que residem pagando aluguel, indicando mobilidade residencial e possível pressão do custo de moradia. É útil para propostas de habitação, renda, aluguel social e estabilidade familiar.",
+  "Moradia - Pressão de moradia e custo de vida": "Representa padrões de moradia, habitação e dinâmica residencial do território. Ajuda a mapear casa própria, aluguel, déficit, condomínios, verticalização e valorização imobiliária.",
+  "Moradia - Valorização imobiliária, investimento, demanda por região": "Identifica áreas com valorização imobiliária e demanda elevada. Ajuda a entender dinâmica urbana, investimento, pressão habitacional e transformação do território.",
+  "Moradia - Área com valorização imobiliária e demanda elevada": "Identifica áreas com valorização imobiliária e demanda elevada. Ajuda a entender dinâmica urbana, investimento, pressão habitacional e transformação do território.",
+  "Proteção Animal - Proteção animal, bem-estar, resgate, políticas pets": "Indica aderência territorial a pautas de proteção animal, bem-estar, resgate e políticas pets. É útil para localizar públicos sensíveis à causa animal, ONGs, tutores e eleitores mobilizados por cuidado e defesa dos animais.",
+  "Religião e Valores - Peso evangélico em áreas populares, costumes locais": "Mapeia áreas com maior peso evangélico em territórios populares. É útil para leitura de valores, redes comunitárias, lideranças religiosas, costumes locais e comunicação de proximidade.",
+  "Religião e Valores - População idosa, valores tradicionais, conservadorismo cotidiano": "Identifica territórios com maior presença de população idosa e valores tradicionais. Ajuda a orientar pautas de saúde, segurança, família, cuidado, aposentadoria e respeito à comunidade.",
+  "Religião e Valores - Religiosidade, valores morais, costumes, família": "Aponta áreas onde religiosidade, valores morais, costumes e família têm maior peso. É útil para mensagens de valores, comunidade, cuidado, segurança e vida cotidiana.",
+  "Saúde - Alta demanda por UBS e saúde básica": "Mapeia demanda por UBS, consultas, exames e atenção básica. É uma variável central para pautas de saúde pública, fila, acesso ao SUS, cobertura básica e atendimento de proximidade.",
+  "Saúde - Atenção primária, UBS, consultas, cobertura básica": "Mapeia demanda por UBS, consultas, exames e atenção básica. É uma variável central para pautas de saúde pública, fila, acesso ao SUS, cobertura básica e atendimento de proximidade.",
+  "Saúde - Diferenças de acesso, cobertura, resultados de saúde": "Mostra desigualdades de acesso, cobertura e resultados de saúde. Ajuda a identificar onde a política pública precisa reduzir barreiras e melhorar atendimento.",
+  "Saúde - Doenças crônicas, cuidado do idoso, acesso": "Indica territórios com maior necessidade de cuidado contínuo, doenças crônicas e atenção ao idoso. É útil para propostas de acompanhamento, medicamentos, UBS, prevenção e cuidado domiciliar.",
+  "Saúde - Estresse, depressão, vulnerabilidade, suporte psicológico": "Aponta áreas com maior sensibilidade a saúde mental, estresse, depressão e vulnerabilidade psicológica. Ajuda a orientar pautas de CAPS, acolhimento, prevenção e suporte comunitário.",
+  "Saúde - Houve óbito de morador no período": "Indica se houve ou não registro de óbito de morador no período considerado. É uma variável de contexto sanitário e demográfico para leitura de vulnerabilidade e condições de saúde.",
+  "Saúde - Não houve óbito de morador no período": "Indica se houve ou não registro de óbito de morador no período considerado. É uma variável de contexto sanitário e demográfico para leitura de vulnerabilidade e condições de saúde.",
+  "Saúde - Pré-natal, parto, pediatria, proteção infantil": "Mapeia demandas relacionadas a pré-natal, parto, pediatria e proteção infantil. É útil para pautas de maternidade, primeira infância, saúde da mulher e cuidado familiar.",
+  "Saúde - Queixa de falta de médico, atendimento insuficiente": "Identifica áreas com queixa ou sinal de atendimento insuficiente e falta de médicos. É útil para propostas de expansão de equipes, UBS, consultas, especialidades e presença do SUS.",
+  "Saúde - Risco sanitário, comorbidades, exposição, pandemia": "Aponta territórios com maior risco sanitário, comorbidades ou exposição a crises de saúde. Ajuda a orientar prevenção, vacinação, cuidado básico e políticas de saúde pública.",
+  "Saúde - UBS, consultas, exames básicos, acesso SUS": "Mapeia demanda por UBS, consultas, exames e atenção básica. É uma variável central para pautas de saúde pública, fila, acesso ao SUS, cobertura básica e atendimento de proximidade.",
+  "Saúde - Vacinação, prevenção, hábitos saudáveis, rastreio": "Indica aderência a prevenção, vacinação, hábitos saudáveis e rastreio. É útil para campanhas de saúde preventiva, atenção básica e cuidado comunitário.",
+  "Segurança e Valores - Aspiração por segurança, ordem, proteção familiar": "Identifica territórios com forte desejo por segurança, ordem e proteção familiar. É uma variável de sensibilidade política e cotidiana, útil para mensagens sobre segurança pública, iluminação, policiamento e cuidado com a família.",
+  "Segurança e Valores - Exposição a violência, medo, criminalidade local": "Aponta áreas com maior exposição percebida à violência, medo ou criminalidade local. Ajuda a orientar propostas de segurança, prevenção, zeladoria urbana e proteção comunitária.",
+  "Segurança e Valores - Risco de violência, crimes, percepção de ordem": "Mapeia territórios com maior risco de violência, crimes ou percepção de desordem. É útil para priorizar segurança, ordem urbana, iluminação, presença pública e prevenção."
+};
+    const selecionadas = new Set();
+
+
+    function atualizarCandidatoVisual() {
+      const chip = document.getElementById("candidateName");
+      if (chip) chip.textContent = getCandidatoAtual();
+      atualizarResultado();
+    }
+
+    function temaDaVariavel(v) {
+      if (v.includes(" - ")) return v.split(" - ")[0].trim();
+      return "Outras Variáveis";
+    }
+
+    function agruparVariaveis(lista) {
+      const grupos = {};
+      lista.forEach(v => {
+        const tema = temaDaVariavel(v);
+        if (!grupos[tema]) grupos[tema] = [];
+        grupos[tema].push(v);
+      });
+      return grupos;
+    }
+
+    function normalizarBusca(texto) {
+      return (texto || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function popularFiltroTema() {
+      const temas = [...new Set(variaveis.map(temaDaVariavel))]
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      const select = document.getElementById("themeFilter");
+
+      temas.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        select.appendChild(opt);
+      });
+
+      document.getElementById("totalVariables").textContent = variaveis.length;
+      document.getElementById("totalThemes").textContent = temas.length;
+    }
+
+    function getFiltradas() {
+      const termo = normalizarBusca(document.getElementById("searchInput").value.trim());
+      const temaFiltro = document.getElementById("themeFilter").value;
+
+      return variaveis.filter(v => {
+        const tema = temaDaVariavel(v);
+        const alvo = normalizarBusca(v + " " + tema);
+        const bateTema = !temaFiltro || tema === temaFiltro;
+        const bateBusca = !termo || alvo.includes(termo);
+        return bateTema && bateBusca;
+      });
+    }
+
+    function renderizar() {
+      const container = document.getElementById("groups");
+      container.innerHTML = "";
+
+      const filtradas = getFiltradas();
+      const grupos = agruparVariaveis(filtradas);
+      const temas = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      if (!temas.length) {
+        container.innerHTML = '<p class="empty">Nenhuma variável encontrada para esse filtro.</p>';
+        atualizarResultado();
+        return;
+      }
+
+      temas.forEach((tema, idx) => {
+        const details = document.createElement("details");
+        details.className = "group";
+        details.open = idx < 2 || document.getElementById("themeFilter").value !== "";
+
+        const summary = document.createElement("summary");
+        summary.innerHTML = `<span class="theme-title">${tema}</span><span class="theme-count">${grupos[tema].length} variável(is)</span>`;
+        details.appendChild(summary);
+
+        const checklist = document.createElement("div");
+        checklist.className = "checklist";
+
+        grupos[tema].forEach(v => {
+          const id = "var_" + btoa(unescape(encodeURIComponent(v)))
+            .replaceAll("=", "")
+            .replaceAll("+", "_")
+            .replaceAll("/", "_");
+
+          const label = document.createElement("label");
+          label.className = "item";
+          label.setAttribute("for", id);
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.id = id;
+          input.checked = selecionadas.has(v);
+          input.addEventListener("change", () => {
+            if (input.checked) selecionadas.add(v);
+            else selecionadas.delete(v);
+            atualizarResultado();
+          });
+
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const span = document.createElement("span");
+          span.className = "item-text";
+          span.textContent = v;
+
+          const infoBtn = document.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "info-btn";
+          infoBtn.textContent = "i";
+          infoBtn.title = "Entenda esta variável";
+          infoBtn.setAttribute("aria-label", "Entenda esta variável");
+          infoBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            abrirInfoModal(v);
+          });
+
+          row.appendChild(span);
+          row.appendChild(infoBtn);
+
+          label.appendChild(input);
+          label.appendChild(row);
+          checklist.appendChild(label);
+        });
+
+        details.appendChild(checklist);
+        container.appendChild(details);
+      });
+
+      atualizarResultado();
+    }
+
+    function textoResultado() {
+      const lista = [...selecionadas].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const porTema = agruparVariaveis(lista);
+      const data = new Date().toLocaleString("pt-BR");
+
+      let texto = "";
+      texto += "RESULTADO FINAL - SELEÇÃO DE VARIÁVEIS QUADRIFY\n";
+      texto += "Candidato: " + getCandidatoAtual() + "\n";
+      texto += "Data: " + data + "\n";
+      texto += "Total de variáveis selecionadas: " + lista.length + "\n\n";
+
+      if (!lista.length) {
+        texto += "Nenhuma variável selecionada.\n";
+        return texto;
+      }
+
+      Object.keys(porTema)
+        .sort((a, b) => a.localeCompare(b, "pt-BR"))
+        .forEach(tema => {
+          texto += tema.toUpperCase() + "\n";
+          porTema[tema].forEach(v => {
+            texto += "• " + v + "\n";
+          });
+          texto += "\n";
+        });
+
+      return texto;
+    }
+
+    function atualizarResultado() {
+      const lista = [...selecionadas].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      document.getElementById("selectedCount").textContent = lista.length;
+      document.getElementById("resultadoTexto").value = textoResultado();
+
+      const box = document.getElementById("selectedBox");
+      box.innerHTML = "";
+
+      if (!lista.length) {
+        box.innerHTML = '<p class="empty">Nenhuma variável selecionada ainda.</p>';
+        return;
+      }
+
+      lista.forEach(v => {
+        const item = document.createElement("div");
+        item.className = "selected-pill";
+
+        const span = document.createElement("span");
+        span.textContent = v;
+
+        const btn = document.createElement("button");
+        btn.className = "remove";
+        btn.textContent = "×";
+        btn.title = "Remover";
+        btn.onclick = () => {
+          selecionadas.delete(v);
+          renderizar();
+        };
+
+        item.appendChild(span);
+        item.appendChild(btn);
+        box.appendChild(item);
+      });
+    }
+
+
+    function abrirInfoModal(variavel) {
+      const modal = document.getElementById("infoModal");
+      const title = document.getElementById("modalTitle");
+      const text = document.getElementById("modalText");
+
+      title.textContent = variavel;
+      text.textContent = descricoesVariaveis[variavel] || "Esta variável ajuda a caracterizar o perfil territorial e orientar a construção de mapas por quarteirão.";
+      modal.classList.add("open");
+    }
+
+    function fecharInfoModal(event) {
+      if (event && event.target && event.target.id !== "infoModal") return;
+      document.getElementById("infoModal").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") fecharInfoModal();
+    });
+
+    function selecionarFiltradas() {
+      getFiltradas().forEach(v => selecionadas.add(v));
+      renderizar();
+    }
+
+    function limparFiltradas() {
+      getFiltradas().forEach(v => selecionadas.delete(v));
+      renderizar();
+    }
+
+    function limparTudo() {
+      if (confirm("Deseja limpar todas as variáveis selecionadas?")) {
+        selecionadas.clear();
+        renderizar();
+      }
+    }
+
+    function copiarResultado() {
+      const texto = textoResultado();
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Resultado copiado.");
+      }).catch(() => {
+        document.getElementById("resultadoTexto").select();
+        document.execCommand("copy");
+        alert("Resultado copiado.");
+      });
+    }
+
+    function enviarWhatsApp() {
+      const texto = encodeURIComponent(textoResultado());
+      const url = `https://wa.me/${WHATSAPP_DESTINO}?text=${texto}`;
+      window.open(url, "_blank");
+    }
+
+    function baixarTxt() {
+      const blob = new Blob([textoResultado()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "resultado_selecao_variaveis_quadrify.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function baixarPDF() {
+      const texto = textoResultado();
+      const nomeCandidato = getCandidatoAtual()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .toLowerCase() || "candidato";
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("Não foi possível carregar o gerador de PDF. Vou baixar o resumo em TXT como alternativa.");
+        baixarTxt();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+      });
+
+      const margemEsq = 16;
+      const margemSup = 18;
+      const larguraTexto = 178;
+      const alturaLinha = 6.2;
+      let y = margemSup;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(15);
+      pdf.text("Resultado Final - Seleção de Variáveis Quadrify", margemEsq, y);
+      y += 9;
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+
+      const linhas = pdf.splitTextToSize(texto, larguraTexto);
+
+      linhas.forEach((linha) => {
+        if (y > 282) {
+          pdf.addPage();
+          y = margemSup;
+        }
+        pdf.text(linha, margemEsq, y);
+        y += alturaLinha;
+      });
+
+      pdf.save(`resultado_variaveis_quadrify_${nomeCandidato}.pdf`);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      popularFiltroTema();
+      renderizar();
+
+      document.getElementById("searchInput").addEventListener("input", renderizar);
+      document.getElementById("themeFilter").addEventListener("change", renderizar);
+      document.getElementById("candidateInput").addEventListener("input", atualizarCandidatoVisual);
+    });
+  </script>
+</body>
+</html>
